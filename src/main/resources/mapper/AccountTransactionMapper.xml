@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cdut.zhyldocservice.mapper.AccountTransactionMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.cdut.zhyldocservice.entity.AccountTransaction">
+        <id column="tx_id" property="txId"/>
+        <result column="account_id" property="accountId"/>
+        <result column="amount" property="amount"/>
+        <result column="tx_type" property="txType"/>
+        <result column="description" property="description"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+    
+    <!-- 根据流水ID查询流水 -->
+    <select id="selectByTxId" resultMap="BaseResultMap">
+        SELECT tx_id, account_id, amount, tx_type, description, created_at
+        FROM account_transaction
+        WHERE tx_id = #{txId}
+    </select>
+    
+    <!-- 根据账户ID查询流水列表 -->
+    <select id="selectByAccountId" resultMap="BaseResultMap">
+        SELECT tx_id, account_id, amount, tx_type, description, created_at
+        FROM account_transaction
+        WHERE account_id = #{accountId}
+        ORDER BY created_at DESC
+    </select>
+    
+    <!-- 根据条件分页查询流水 -->
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT tx_id, account_id, amount, tx_type, description, created_at
+        FROM account_transaction
+        <where>
+            AND account_id = #{accountId}
+            <if test="txType != null and txType != ''">
+                AND tx_type = #{txType}
+            </if>
+            <if test="startTime != null">
+                AND created_at &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND created_at &lt;= #{endTime}
+            </if>
+        </where>
+        ORDER BY created_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+    
+    <!-- 根据条件查询流水总数 -->
+    <select id="countByCondition" resultType="long">
+        SELECT COUNT(*)
+        FROM account_transaction
+        <where>
+            AND account_id = #{accountId}
+            <if test="txType != null and txType != ''">
+                AND tx_type = #{txType}
+            </if>
+            <if test="startTime != null">
+                AND created_at &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND created_at &lt;= #{endTime}
+            </if>
+        </where>
+    </select>
+    
+    <!-- 插入流水记录 -->
+    <insert id="insert" parameterType="com.cdut.zhyldocservice.entity.AccountTransaction" useGeneratedKeys="true" keyProperty="txId">
+        INSERT INTO account_transaction (account_id, amount, tx_type, description, created_at)
+        VALUES (#{accountId}, #{amount}, #{txType}, #{description}, #{createdAt})
+    </insert>
+    
+    <!-- 统计各类型交易总额 -->
+    <select id="sumByType" resultType="map">
+        SELECT tx_type, SUM(amount) as total_amount, COUNT(*) as count
+        FROM account_transaction
+        WHERE account_id = #{accountId}
+        GROUP BY tx_type
+    </select>
+</mapper>

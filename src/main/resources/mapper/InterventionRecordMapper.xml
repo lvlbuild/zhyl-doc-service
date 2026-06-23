@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cdut.zhyldocservice.mapper.InterventionRecordMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.cdut.zhyldocservice.entity.InterventionRecord">
+        <id column="intervention_id" property="interventionId"/>
+        <result column="record_id" property="recordId"/>
+        <result column="elder_id" property="elderId"/>
+        <result column="doctor_id" property="doctorId"/>
+        <result column="intervention_type" property="interventionType"/>
+        <result column="description" property="description"/>
+        <result column="effect" property="effect"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+    
+    <!-- 根据干预ID查询干预记录 -->
+    <select id="selectByInterventionId" resultMap="BaseResultMap">
+        SELECT intervention_id, record_id, elder_id, doctor_id, intervention_type, description, effect, created_at
+        FROM intervention_record
+        WHERE intervention_id = #{interventionId}
+    </select>
+    
+    <!-- 根据随访记录ID查询干预记录列表 -->
+    <select id="selectByRecordId" resultMap="BaseResultMap">
+        SELECT intervention_id, record_id, elder_id, doctor_id, intervention_type, description, effect, created_at
+        FROM intervention_record
+        WHERE record_id = #{recordId}
+        ORDER BY created_at DESC
+    </select>
+    
+    <!-- 根据老人ID查询干预记录列表 -->
+    <select id="selectByElderId" resultMap="BaseResultMap">
+        SELECT intervention_id, record_id, elder_id, doctor_id, intervention_type, description, effect, created_at
+        FROM intervention_record
+        WHERE elder_id = #{elderId}
+        ORDER BY created_at DESC
+    </select>
+    
+    <!-- 根据医生ID查询干预记录列表 -->
+    <select id="selectByDoctorId" resultMap="BaseResultMap">
+        SELECT intervention_id, record_id, elder_id, doctor_id, intervention_type, description, effect, created_at
+        FROM intervention_record
+        WHERE doctor_id = #{doctorId}
+        ORDER BY created_at DESC
+    </select>
+    
+    <!-- 根据条件分页查询干预记录 -->
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT intervention_id, record_id, elder_id, doctor_id, intervention_type, description, effect, created_at
+        FROM intervention_record
+        <where>
+            <if test="elderId != null">
+                AND elder_id = #{elderId}
+            </if>
+            <if test="doctorId != null">
+                AND doctor_id = #{doctorId}
+            </if>
+            <if test="recordId != null">
+                AND record_id = #{recordId}
+            </if>
+            <if test="interventionType != null and interventionType != ''">
+                AND intervention_type = #{interventionType}
+            </if>
+            <if test="startTime != null">
+                AND created_at &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND created_at &lt;= #{endTime}
+            </if>
+        </where>
+        ORDER BY created_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+    
+    <!-- 根据条件查询干预记录总数 -->
+    <select id="countByCondition" resultType="long">
+        SELECT COUNT(*)
+        FROM intervention_record
+        <where>
+            <if test="elderId != null">
+                AND elder_id = #{elderId}
+            </if>
+            <if test="doctorId != null">
+                AND doctor_id = #{doctorId}
+            </if>
+            <if test="recordId != null">
+                AND record_id = #{recordId}
+            </if>
+            <if test="interventionType != null and interventionType != ''">
+                AND intervention_type = #{interventionType}
+            </if>
+            <if test="startTime != null">
+                AND created_at &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND created_at &lt;= #{endTime}
+            </if>
+        </where>
+    </select>
+    
+    <!-- 插入干预记录 -->
+    <insert id="insert" parameterType="com.cdut.zhyldocservice.entity.InterventionRecord" useGeneratedKeys="true" keyProperty="interventionId">
+        INSERT INTO intervention_record (record_id, elder_id, doctor_id, intervention_type, description, effect, created_at)
+        VALUES (#{recordId}, #{elderId}, #{doctorId}, #{interventionType}, #{description}, #{effect}, #{createdAt})
+    </insert>
+    
+    <!-- 更新干预记录 -->
+    <update id="update" parameterType="com.cdut.zhyldocservice.entity.InterventionRecord">
+        UPDATE intervention_record
+        <set>
+            <if test="interventionType != null">intervention_type = #{interventionType},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="effect != null">effect = #{effect},</if>
+        </set>
+        WHERE intervention_id = #{interventionId}
+    </update>
+    
+    <!-- 删除干预记录 -->
+    <delete id="delete">
+        DELETE FROM intervention_record WHERE intervention_id = #{interventionId}
+    </delete>
+    
+    <!-- 统计各类型干预记录数量 -->
+    <select id="countByType" resultType="map">
+        SELECT intervention_type, COUNT(*) as count
+        FROM intervention_record
+        <where>
+            <if test="elderId != null">
+                AND elder_id = #{elderId}
+            </if>
+            <if test="doctorId != null">
+                AND doctor_id = #{doctorId}
+            </if>
+        </where>
+        GROUP BY intervention_type
+    </select>
+    
+    <!-- 关联老人、医生和随访记录信息的结果映射 -->
+    <resultMap id="InterventionWithRelationsMap" type="com.cdut.zhyldocservice.vo.InterventionRecordVO">
+        <id column="intervention_id" property="interventionId"/>
+        <result column="record_id" property="recordId"/>
+        <result column="followup_content" property="followupContent"/>
+        <result column="elder_id" property="elderId"/>
+        <result column="elder_name" property="elderName"/>
+        <result column="doctor_id" property="doctorId"/>
+        <result column="doctor_name" property="doctorName"/>
+        <result column="intervention_type" property="interventionType"/>
+        <result column="description" property="description"/>
+        <result column="effect" property="effect"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+    
+    <!-- 根据干预ID查询干预记录（关联老人、医生和随访记录信息） -->
+    <select id="selectByInterventionIdWithRelations" resultMap="InterventionWithRelationsMap">
+        SELECT ir.intervention_id, ir.record_id, fr.content as followup_content, ir.elder_id, e.name as elder_name, 
+               ir.doctor_id, d.name as doctor_name, ir.intervention_type, ir.description, ir.effect, ir.created_at
+        FROM intervention_record ir
+        LEFT JOIN elder e ON ir.elder_id = e.elder_id
+        LEFT JOIN doctor d ON ir.doctor_id = d.doctor_id
+        LEFT JOIN followup_record fr ON ir.record_id = fr.record_id
+        WHERE ir.intervention_id = #{interventionId}
+    </select>
+    
+    <!-- 根据随访记录ID查询干预记录列表（关联老人、医生和随访记录信息） -->
+    <select id="selectByRecordIdWithRelations" resultMap="InterventionWithRelationsMap">
+        SELECT ir.intervention_id, ir.record_id, fr.content as followup_content, ir.elder_id, e.name as elder_name, 
+               ir.doctor_id, d.name as doctor_name, ir.intervention_type, ir.description, ir.effect, ir.created_at
+        FROM intervention_record ir
+        LEFT JOIN elder e ON ir.elder_id = e.elder_id
+        LEFT JOIN doctor d ON ir.doctor_id = d.doctor_id
+        LEFT JOIN followup_record fr ON ir.record_id = fr.record_id
+        WHERE ir.record_id = #{recordId}
+        ORDER BY ir.created_at DESC
+    </select>
+    
+    <!-- 根据老人ID查询干预记录列表（关联老人、医生和随访记录信息） -->
+    <select id="selectByElderIdWithRelations" resultMap="InterventionWithRelationsMap">
+        SELECT ir.intervention_id, ir.record_id, fr.content as followup_content, ir.elder_id, e.name as elder_name, 
+               ir.doctor_id, d.name as doctor_name, ir.intervention_type, ir.description, ir.effect, ir.created_at
+        FROM intervention_record ir
+        LEFT JOIN elder e ON ir.elder_id = e.elder_id
+        LEFT JOIN doctor d ON ir.doctor_id = d.doctor_id
+        LEFT JOIN followup_record fr ON ir.record_id = fr.record_id
+        WHERE ir.elder_id = #{elderId}
+        ORDER BY ir.created_at DESC
+    </select>
+    
+    <!-- 根据医生ID查询干预记录列表（关联老人、医生和随访记录信息） -->
+    <select id="selectByDoctorIdWithRelations" resultMap="InterventionWithRelationsMap">
+        SELECT ir.intervention_id, ir.record_id, fr.content as followup_content, ir.elder_id, e.name as elder_name, 
+               ir.doctor_id, d.name as doctor_name, ir.intervention_type, ir.description, ir.effect, ir.created_at
+        FROM intervention_record ir
+        LEFT JOIN elder e ON ir.elder_id = e.elder_id
+        LEFT JOIN doctor d ON ir.doctor_id = d.doctor_id
+        LEFT JOIN followup_record fr ON ir.record_id = fr.record_id
+        WHERE ir.doctor_id = #{doctorId}
+        ORDER BY ir.created_at DESC
+    </select>
+    
+    <!-- 根据条件分页查询干预记录（关联老人、医生和随访记录信息） -->
+    <select id="selectByConditionWithRelations" resultMap="InterventionWithRelationsMap">
+        SELECT ir.intervention_id, ir.record_id, fr.content as followup_content, ir.elder_id, e.name as elder_name, 
+               ir.doctor_id, d.name as doctor_name, ir.intervention_type, ir.description, ir.effect, ir.created_at
+        FROM intervention_record ir
+        LEFT JOIN elder e ON ir.elder_id = e.elder_id
+        LEFT JOIN doctor d ON ir.doctor_id = d.doctor_id
+        LEFT JOIN followup_record fr ON ir.record_id = fr.record_id
+        <where>
+            <if test="elderId != null">
+                AND ir.elder_id = #{elderId}
+            </if>
+            <if test="doctorId != null">
+                AND ir.doctor_id = #{doctorId}
+            </if>
+            <if test="recordId != null">
+                AND ir.record_id = #{recordId}
+            </if>
+            <if test="interventionType != null and interventionType != ''">
+                AND ir.intervention_type = #{interventionType}
+            </if>
+            <if test="startTime != null">
+                AND ir.created_at &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND ir.created_at &lt;= #{endTime}
+            </if>
+        </where>
+        ORDER BY ir.created_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+</mapper>

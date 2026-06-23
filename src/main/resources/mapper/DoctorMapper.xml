@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cdut.zhyldocservice.mapper.DoctorMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.cdut.zhyldocservice.entity.Doctor">
+        <id column="doctor_id" property="doctorId"/>
+        <result column="user_id" property="userId"/>
+        <result column="name" property="name"/>
+        <result column="title" property="title"/>
+        <result column="department" property="department"/>
+        <result column="institution" property="institution"/>
+    </resultMap>
+    
+    <!-- 根据用户ID查询医生 -->
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT doctor_id, user_id, name, title, department, institution
+        FROM doctor
+        WHERE user_id = #{userId}
+    </select>
+    
+    <!-- 根据医生ID查询医生 -->
+    <select id="selectByDoctorId" resultMap="BaseResultMap">
+        SELECT doctor_id, user_id, name, title, department, institution
+        FROM doctor
+        WHERE doctor_id = #{doctorId}
+    </select>
+    
+    <!-- 插入新医生 -->
+    <insert id="insert" parameterType="com.cdut.zhyldocservice.entity.Doctor" useGeneratedKeys="true" keyProperty="doctorId">
+        INSERT INTO doctor (user_id, name, title, department, institution)
+        VALUES (#{userId}, #{name}, #{title}, #{department}, #{institution})
+    </insert>
+    
+    <!-- 更新医生信息 -->
+    <update id="update" parameterType="com.cdut.zhyldocservice.entity.Doctor">
+        UPDATE doctor
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="title != null">title = #{title},</if>
+            <if test="department != null">department = #{department},</if>
+            <if test="institution != null">institution = #{institution},</if>
+        </set>
+        WHERE doctor_id = #{doctorId}
+    </update>
+    
+    <!-- 统计医生负责的老人数量 -->
+    <select id="countEldersByDoctorId" resultType="int">
+        SELECT COUNT(DISTINCT elder_id)
+        FROM followup_plan
+        WHERE doctor_id = #{doctorId}
+    </select>
+    
+    <!-- 统计医生今日随访数量 -->
+    <select id="countTodayFollowups" resultType="int">
+        SELECT COUNT(*)
+        FROM followup_record
+        WHERE doctor_id = #{doctorId}
+        AND followup_time >= #{startTime}
+        AND followup_time &lt; #{endTime}
+    </select>
+    
+</mapper>

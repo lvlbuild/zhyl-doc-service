@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cdut.zhyldocservice.mapper.FollowupPlanMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.cdut.zhyldocservice.entity.FollowupPlan">
+        <id column="plan_id" property="planId"/>
+        <result column="elder_id" property="elderId"/>
+        <result column="doctor_id" property="doctorId"/>
+        <result column="plan_type" property="planType"/>
+        <result column="start_date" property="startDate"/>
+        <result column="end_date" property="endDate"/>
+        <result column="frequency" property="frequency"/>
+        <result column="status" property="status"/>
+    </resultMap>
+    
+    <!-- 根据计划ID查询随访计划 -->
+    <select id="selectByPlanId" resultMap="BaseResultMap">
+        SELECT plan_id, elder_id, doctor_id, plan_type, start_date, end_date, frequency, status
+        FROM followup_plan
+        WHERE plan_id = #{planId}
+    </select>
+    
+    <!-- 根据老人ID查询随访计划列表 -->
+    <select id="selectByElderId" resultMap="BaseResultMap">
+        SELECT plan_id, elder_id, doctor_id, plan_type, start_date, end_date, frequency, status
+        FROM followup_plan
+        WHERE elder_id = #{elderId}
+        ORDER BY start_date DESC
+    </select>
+    
+    <!-- 根据医生ID查询随访计划列表 -->
+    <select id="selectByDoctorId" resultMap="BaseResultMap">
+        SELECT plan_id, elder_id, doctor_id, plan_type, start_date, end_date, frequency, status
+        FROM followup_plan
+        WHERE doctor_id = #{doctorId}
+        ORDER BY start_date DESC
+    </select>
+    
+    <!-- 根据条件分页查询随访计划 -->
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT plan_id, elder_id, doctor_id, plan_type, start_date, end_date, frequency, status
+        FROM followup_plan
+        <where>
+            <if test="elderId != null">
+                AND elder_id = #{elderId}
+            </if>
+            <if test="doctorId != null">
+                AND doctor_id = #{doctorId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY start_date DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+    
+    <!-- 根据条件查询随访计划总数 -->
+    <select id="countByCondition" resultType="long">
+        SELECT COUNT(*)
+        FROM followup_plan
+        <where>
+            <if test="elderId != null">
+                AND elder_id = #{elderId}
+            </if>
+            <if test="doctorId != null">
+                AND doctor_id = #{doctorId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+    </select>
+    
+    <!-- 查询即将到期的随访计划（3天内） -->
+    <select id="selectExpiringPlans" resultMap="BaseResultMap">
+        SELECT plan_id, elder_id, doctor_id, plan_type, start_date, end_date, frequency, status
+        FROM followup_plan
+        WHERE status = 'ACTIVE'
+        AND end_date BETWEEN #{startDate} AND #{endDate}
+        ORDER BY end_date ASC
+    </select>
+    
+    <!-- 插入随访计划 -->
+    <insert id="insert" parameterType="com.cdut.zhyldocservice.entity.FollowupPlan" useGeneratedKeys="true" keyProperty="planId">
+        INSERT INTO followup_plan (elder_id, doctor_id, plan_type, start_date, end_date, frequency, status)
+        VALUES (#{elderId}, #{doctorId}, #{planType}, #{startDate}, #{endDate}, #{frequency}, #{status})
+    </insert>
+    
+    <!-- 更新随访计划 -->
+    <update id="update" parameterType="com.cdut.zhyldocservice.entity.FollowupPlan">
+        UPDATE followup_plan
+        <set>
+            <if test="planType != null">plan_type = #{planType},</if>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="frequency != null">frequency = #{frequency},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE plan_id = #{planId}
+    </update>
+    
+    <!-- 删除随访计划 -->
+    <delete id="delete">
+        DELETE FROM followup_plan WHERE plan_id = #{planId}
+    </delete>
+    
+    <!-- 统计各状态随访计划数量 -->
+    <select id="countByStatus" resultType="map">
+        SELECT status, COUNT(*) as count
+        FROM followup_plan
+        <where>
+            <if test="doctorId != null">
+                AND doctor_id = #{doctorId}
+            </if>
+        </where>
+        GROUP BY status
+    </select>
+    
+    <!-- 统计医生进行中的随访计划数量 -->
+    <select id="countActiveByDoctorId" resultType="int">
+        SELECT COUNT(*)
+        FROM followup_plan
+        WHERE doctor_id = #{doctorId}
+        AND status = 'ACTIVE'
+    </select>
+</mapper>

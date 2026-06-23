@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cdut.zhyldocservice.mapper.HealthAssessmentMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.cdut.zhyldocservice.entity.HealthAssessment">
+        <id column="assessment_id" property="assessmentId"/>
+        <result column="elder_id" property="elderId"/>
+        <result column="doctor_id" property="doctorId"/>
+        <result column="assessment_type" property="assessmentType"/>
+        <result column="raw_score" property="rawScore"/>
+        <result column="risk_score" property="riskScore"/>
+        <result column="risk_level" property="riskLevel"/>
+        <result column="result" property="result"/>
+        <result column="advice" property="advice"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+    
+    <!-- 根据评估ID查询健康评估 -->
+    <select id="selectByAssessmentId" resultMap="BaseResultMap">
+        SELECT assessment_id, elder_id, doctor_id, assessment_type, raw_score, risk_score, risk_level, result, advice, created_at
+        FROM health_assessment
+        WHERE assessment_id = #{assessmentId}
+    </select>
+    
+    <!-- 根据老人ID查询健康评估列表 -->
+    <select id="selectByElderId" resultMap="BaseResultMap">
+        SELECT assessment_id, elder_id, doctor_id, assessment_type, raw_score, risk_score, risk_level, result, advice, created_at
+        FROM health_assessment
+        WHERE elder_id = #{elderId}
+        ORDER BY created_at DESC
+    </select>
+    
+    <!-- 根据老人ID和评估类型查询健康评估列表 -->
+    <select id="selectByElderAndType" resultMap="BaseResultMap">
+        SELECT assessment_id, elder_id, doctor_id, assessment_type, raw_score, risk_score, risk_level, result, advice, created_at
+        FROM health_assessment
+        WHERE elder_id = #{elderId} AND assessment_type = #{assessmentType}
+        ORDER BY created_at DESC
+    </select>
+    
+    <!-- 根据医生ID查询健康评估列表 -->
+    <select id="selectByDoctorId" resultMap="BaseResultMap">
+        SELECT assessment_id, elder_id, doctor_id, assessment_type, raw_score, risk_score, risk_level, result, advice, created_at
+        FROM health_assessment
+        WHERE doctor_id = #{doctorId}
+        ORDER BY created_at DESC
+    </select>
+    
+    <!-- 根据条件分页查询健康评估 -->
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT assessment_id, elder_id, doctor_id, assessment_type, raw_score, risk_score, risk_level, result, advice, created_at
+        FROM health_assessment
+        <where>
+            <if test="elderId != null">
+                AND elder_id = #{elderId}
+            </if>
+            <if test="doctorId != null">
+                AND doctor_id = #{doctorId}
+            </if>
+            <if test="assessmentType != null and assessmentType != ''">
+                AND assessment_type = #{assessmentType}
+            </if>
+            <if test="riskLevel != null and riskLevel != ''">
+                AND risk_level = #{riskLevel}
+            </if>
+            <if test="startTime != null">
+                AND created_at &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND created_at &lt;= #{endTime}
+            </if>
+        </where>
+        ORDER BY created_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+    
+    <!-- 根据条件查询健康评估总数 -->
+    <select id="countByCondition" resultType="long">
+        SELECT COUNT(*)
+        FROM health_assessment
+        <where>
+            <if test="elderId != null">
+                AND elder_id = #{elderId}
+            </if>
+            <if test="doctorId != null">
+                AND doctor_id = #{doctorId}
+            </if>
+            <if test="assessmentType != null and assessmentType != ''">
+                AND assessment_type = #{assessmentType}
+            </if>
+            <if test="riskLevel != null and riskLevel != ''">
+                AND risk_level = #{riskLevel}
+            </if>
+            <if test="startTime != null">
+                AND created_at &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND created_at &lt;= #{endTime}
+            </if>
+        </where>
+    </select>
+    
+    <!-- 插入健康评估 -->
+    <insert id="insert" parameterType="com.cdut.zhyldocservice.entity.HealthAssessment" useGeneratedKeys="true" keyProperty="assessmentId">
+        INSERT INTO health_assessment (elder_id, doctor_id, assessment_type, raw_score, risk_score, risk_level, result, advice, created_at)
+        VALUES (#{elderId}, #{doctorId}, #{assessmentType}, #{rawScore}, #{riskScore}, #{riskLevel}, #{result}, #{advice}, #{createdAt})
+    </insert>
+    
+    <!-- 更新健康评估 -->
+    <update id="update" parameterType="com.cdut.zhyldocservice.entity.HealthAssessment">
+        UPDATE health_assessment
+        <set>
+            <if test="assessmentType != null">assessment_type = #{assessmentType},</if>
+            <if test="rawScore != null">raw_score = #{rawScore},</if>
+            <if test="riskScore != null">risk_score = #{riskScore},</if>
+            <if test="riskLevel != null">risk_level = #{riskLevel},</if>
+            <if test="result != null">result = #{result},</if>
+            <if test="advice != null">advice = #{advice},</if>
+        </set>
+        WHERE assessment_id = #{assessmentId}
+    </update>
+    
+    <!-- 删除健康评估 -->
+    <delete id="delete">
+        DELETE FROM health_assessment WHERE assessment_id = #{assessmentId}
+    </delete>
+    
+    <!-- 统计各风险等级数量 -->
+    <select id="countByRiskLevel" resultType="map">
+        SELECT risk_level, COUNT(*) as count
+        FROM health_assessment
+        <where>
+            <if test="elderId != null">
+                AND elder_id = #{elderId}
+            </if>
+            <if test="doctorId != null">
+                AND doctor_id = #{doctorId}
+            </if>
+        </where>
+        GROUP BY risk_level
+    </select>
+    
+    <!-- 统计各评估类型数量 -->
+    <select id="countByType" resultType="map">
+        SELECT assessment_type, COUNT(*) as count
+        FROM health_assessment
+        <where>
+            <if test="elderId != null">
+                AND elder_id = #{elderId}
+            </if>
+            <if test="doctorId != null">
+                AND doctor_id = #{doctorId}
+            </if>
+        </where>
+        GROUP BY assessment_type
+    </select>
+    
+    <!-- 统计医生本月评估数量 -->
+    <select id="countMonthlyByDoctorId" resultType="int">
+        SELECT COUNT(*)
+        FROM health_assessment
+        WHERE doctor_id = #{doctorId}
+        AND created_at >= #{startTime}
+        AND created_at &lt;= #{endTime}
+    </select>
+    
+    <!-- 关联老人和医生信息的结果映射 -->
+    <resultMap id="AssessmentWithRelationsMap" type="com.cdut.zhyldocservice.vo.HealthAssessmentVO">
+        <id column="assessment_id" property="assessmentId"/>
+        <result column="elder_id" property="elderId"/>
+        <result column="elder_name" property="elderName"/>
+        <result column="doctor_id" property="doctorId"/>
+        <result column="doctor_name" property="doctorName"/>
+        <result column="assessment_type" property="assessmentType"/>
+        <result column="raw_score" property="rawScore"/>
+        <result column="risk_score" property="riskScore"/>
+        <result column="risk_level" property="riskLevel"/>
+        <result column="result" property="result"/>
+        <result column="advice" property="advice"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+    
+    <!-- 根据评估ID查询健康评估（关联老人和医生信息） -->
+    <select id="selectByAssessmentIdWithRelations" resultMap="AssessmentWithRelationsMap">
+        SELECT ha.assessment_id, ha.elder_id, e.name as elder_name, ha.doctor_id, d.name as doctor_name,
+               ha.assessment_type, ha.raw_score, ha.risk_score, ha.risk_level, ha.result, ha.advice, ha.created_at
+        FROM health_assessment ha
+        LEFT JOIN elder e ON ha.elder_id = e.elder_id
+        LEFT JOIN doctor d ON ha.doctor_id = d.doctor_id
+        WHERE ha.assessment_id = #{assessmentId}
+    </select>
+    
+    <!-- 根据老人ID查询健康评估列表（关联老人和医生信息） -->
+    <select id="selectByElderIdWithRelations" resultMap="AssessmentWithRelationsMap">
+        SELECT ha.assessment_id, ha.elder_id, e.name as elder_name, ha.doctor_id, d.name as doctor_name,
+               ha.assessment_type, ha.raw_score, ha.risk_score, ha.risk_level, ha.result, ha.advice, ha.created_at
+        FROM health_assessment ha
+        LEFT JOIN elder e ON ha.elder_id = e.elder_id
+        LEFT JOIN doctor d ON ha.doctor_id = d.doctor_id
+        WHERE ha.elder_id = #{elderId}
+        ORDER BY ha.created_at DESC
+    </select>
+    
+    <!-- 根据医生ID查询健康评估列表（关联老人和医生信息） -->
+    <select id="selectByDoctorIdWithRelations" resultMap="AssessmentWithRelationsMap">
+        SELECT ha.assessment_id, ha.elder_id, e.name as elder_name, ha.doctor_id, d.name as doctor_name,
+               ha.assessment_type, ha.raw_score, ha.risk_score, ha.risk_level, ha.result, ha.advice, ha.created_at
+        FROM health_assessment ha
+        LEFT JOIN elder e ON ha.elder_id = e.elder_id
+        LEFT JOIN doctor d ON ha.doctor_id = d.doctor_id
+        WHERE ha.doctor_id = #{doctorId}
+        ORDER BY ha.created_at DESC
+    </select>
+    
+    <!-- 根据条件分页查询健康评估（关联老人和医生信息） -->
+    <select id="selectByConditionWithRelations" resultMap="AssessmentWithRelationsMap">
+        SELECT ha.assessment_id, ha.elder_id, e.name as elder_name, ha.doctor_id, d.name as doctor_name,
+               ha.assessment_type, ha.raw_score, ha.risk_score, ha.risk_level, ha.result, ha.advice, ha.created_at
+        FROM health_assessment ha
+        LEFT JOIN elder e ON ha.elder_id = e.elder_id
+        LEFT JOIN doctor d ON ha.doctor_id = d.doctor_id
+        <where>
+            <if test="elderId != null">
+                AND ha.elder_id = #{elderId}
+            </if>
+            <if test="doctorId != null">
+                AND ha.doctor_id = #{doctorId}
+            </if>
+            <if test="assessmentType != null and assessmentType != ''">
+                AND ha.assessment_type = #{assessmentType}
+            </if>
+            <if test="riskLevel != null and riskLevel != ''">
+                AND ha.risk_level = #{riskLevel}
+            </if>
+            <if test="startTime != null">
+                AND ha.created_at &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND ha.created_at &lt;= #{endTime}
+            </if>
+        </where>
+        ORDER BY ha.created_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+</mapper>

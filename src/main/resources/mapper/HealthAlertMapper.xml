@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cdut.zhyldocservice.mapper.HealthAlertMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.cdut.zhyldocservice.entity.HealthAlert">
+        <id column="alert_id" property="alertId"/>
+        <result column="elder_id" property="elderId"/>
+        <result column="alert_type" property="alertType"/>
+        <result column="alert_level" property="alertLevel"/>
+        <result column="message" property="message"/>
+        <result column="handled" property="handled"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+    
+    <!-- 根据预警ID查询预警 -->
+    <select id="selectByAlertId" resultMap="BaseResultMap">
+        SELECT alert_id, elder_id, alert_type, alert_level, message, handled, created_at
+        FROM health_alert
+        WHERE alert_id = #{alertId}
+    </select>
+    
+    <!-- 根据老人ID查询预警列表（按时间倒序） -->
+    <select id="selectByElderId" resultMap="BaseResultMap">
+        SELECT alert_id, elder_id, alert_type, alert_level, message, handled, created_at
+        FROM health_alert
+        WHERE elder_id = #{elderId}
+        ORDER BY created_at DESC
+    </select>
+    
+    <!-- 查询未处理的预警列表（按时间倒序） -->
+    <select id="selectUnhandledAlerts" resultMap="BaseResultMap">
+        SELECT alert_id, elder_id, alert_type, alert_level, message, handled, created_at
+        FROM health_alert
+        WHERE handled = 0
+        ORDER BY created_at DESC
+    </select>
+    
+    <!-- 查询指定时间之前创建的未处理预警列表 -->
+    <select id="selectUnhandledAlertsBefore" resultMap="BaseResultMap">
+        SELECT alert_id, elder_id, alert_type, alert_level, message, handled, created_at
+        FROM health_alert
+        WHERE handled = 0 AND created_at &lt;= #{thresholdTime}
+        ORDER BY created_at ASC
+    </select>
+    
+    <!-- 分页查询预警列表（支持多条件检索） -->
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT alert_id, elder_id, alert_type, alert_level, message, handled, created_at
+        FROM health_alert
+        <where>
+            <if test="elderId != null">
+                AND elder_id = #{elderId}
+            </if>
+            <if test="alertLevel != null and alertLevel != ''">
+                AND alert_level = #{alertLevel}
+            </if>
+            <if test="handled != null">
+                AND handled = #{handled}
+            </if>
+            <if test="startTime != null">
+                AND created_at >= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND created_at &lt;= #{endTime}
+            </if>
+        </where>
+        ORDER BY created_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+    
+    <!-- 查询满足条件的预警总数 -->
+    <select id="countByCondition" resultType="int">
+        SELECT COUNT(*)
+        FROM health_alert
+        <where>
+            <if test="elderId != null">
+                AND elder_id = #{elderId}
+            </if>
+            <if test="alertLevel != null and alertLevel != ''">
+                AND alert_level = #{alertLevel}
+            </if>
+            <if test="handled != null">
+                AND handled = #{handled}
+            </if>
+            <if test="startTime != null">
+                AND created_at >= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND created_at &lt;= #{endTime}
+            </if>
+        </where>
+    </select>
+    
+    <!-- 插入预警记录 -->
+    <insert id="insert" parameterType="com.cdut.zhyldocservice.entity.HealthAlert" useGeneratedKeys="true" keyProperty="alertId">
+        INSERT INTO health_alert (elder_id, alert_type, alert_level, message, handled, created_at)
+        VALUES (#{elderId}, #{alertType}, #{alertLevel}, #{message}, #{handled}, #{createdAt})
+    </insert>
+    
+    <!-- 更新预警记录 -->
+    <update id="update" parameterType="com.cdut.zhyldocservice.entity.HealthAlert">
+        UPDATE health_alert
+        <set>
+            <if test="alertType != null">alert_type = #{alertType},</if>
+            <if test="alertLevel != null">alert_level = #{alertLevel},</if>
+            <if test="message != null">message = #{message},</if>
+            <if test="handled != null">handled = #{handled},</if>
+        </set>
+        WHERE alert_id = #{alertId}
+    </update>
+    
+    <!-- 标记预警为已处理 -->
+    <update id="markAsHandled">
+        UPDATE health_alert
+        SET handled = 1
+        WHERE alert_id = #{alertId}
+    </update>
+    
+    <!-- 按时间段统计预警数量 -->
+    <select id="countByTimeRange" resultType="java.util.Map">
+        SELECT alert_level, COUNT(*) as count
+        FROM health_alert
+        WHERE created_at >= #{startTime} AND created_at &lt;= #{endTime}
+        GROUP BY alert_level
+    </select>
+    
+    <!-- 按老人统计预警数量 -->
+    <select id="countByElder" resultType="java.util.Map">
+        SELECT elder_id, COUNT(*) as count
+        FROM health_alert
+        WHERE created_at >= #{startTime} AND created_at &lt;= #{endTime}
+        GROUP BY elder_id
+        ORDER BY count DESC
+    </select>
+    
+    <!-- 统计医生负责的未处理预警数量 -->
+    <select id="countUnhandledByDoctorId" resultType="int">
+        SELECT COUNT(*)
+        FROM health_alert ha
+        WHERE ha.handled = 0
+        AND ha.elder_id IN (
+            SELECT DISTINCT fp.elder_id
+            FROM followup_plan fp
+            WHERE fp.doctor_id = #{doctorId}
+        )
+    </select>
+    
+    <!-- 关联老人信息的结果映射 -->
+    <resultMap id="AlertWithRelationsMap" type="com.cdut.zhyldocservice.vo.HealthAlertVO">
+        <id column="alert_id" property="alertId"/>
+        <result column="elder_id" property="elderId"/>
+        <result column="elder_name" property="elderName"/>
+        <result column="alert_type" property="alertType"/>
+        <result column="alert_level" property="alertLevel"/>
+        <result column="message" property="message"/>
+        <result column="handled" property="handled"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+    
+    <!-- 根据预警ID查询预警（关联老人信息） -->
+    <select id="selectByAlertIdWithRelations" resultMap="AlertWithRelationsMap">
+        SELECT ha.alert_id, ha.elder_id, e.name as elder_name, ha.alert_type, ha.alert_level, 
+               ha.message, ha.handled, ha.created_at
+        FROM health_alert ha
+        LEFT JOIN elder e ON ha.elder_id = e.elder_id
+        WHERE ha.alert_id = #{alertId}
+    </select>
+    
+    <!-- 根据老人ID查询预警列表（关联老人信息） -->
+    <select id="selectByElderIdWithRelations" resultMap="AlertWithRelationsMap">
+        SELECT ha.alert_id, ha.elder_id, e.name as elder_name, ha.alert_type, ha.alert_level, 
+               ha.message, ha.handled, ha.created_at
+        FROM health_alert ha
+        LEFT JOIN elder e ON ha.elder_id = e.elder_id
+        WHERE ha.elder_id = #{elderId}
+        ORDER BY ha.created_at DESC
+    </select>
+    
+    <!-- 查询未处理的预警列表（关联老人信息） -->
+    <select id="selectUnhandledAlertsWithRelations" resultMap="AlertWithRelationsMap">
+        SELECT ha.alert_id, ha.elder_id, e.name as elder_name, ha.alert_type, ha.alert_level, 
+               ha.message, ha.handled, ha.created_at
+        FROM health_alert ha
+        LEFT JOIN elder e ON ha.elder_id = e.elder_id
+        WHERE ha.handled = 0
+        ORDER BY ha.created_at DESC
+    </select>
+    
+    <!-- 分页查询预警列表（关联老人信息） -->
+    <select id="selectByConditionWithRelations" resultMap="AlertWithRelationsMap">
+        SELECT ha.alert_id, ha.elder_id, e.name as elder_name, ha.alert_type, ha.alert_level, 
+               ha.message, ha.handled, ha.created_at
+        FROM health_alert ha
+        LEFT JOIN elder e ON ha.elder_id = e.elder_id
+        <where>
+            <if test="elderId != null">
+                AND ha.elder_id = #{elderId}
+            </if>
+            <if test="alertLevel != null and alertLevel != ''">
+                AND ha.alert_level = #{alertLevel}
+            </if>
+            <if test="handled != null">
+                AND ha.handled = #{handled}
+            </if>
+            <if test="startTime != null">
+                AND ha.created_at >= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND ha.created_at &lt;= #{endTime}
+            </if>
+        </where>
+        ORDER BY ha.created_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+    
+</mapper>

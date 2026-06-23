@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cdut.zhyldocservice.mapper.ElderMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.cdut.zhyldocservice.entity.Elder">
+        <id column="elder_id" property="elderId"/>
+        <result column="user_id" property="userId"/>
+        <result column="name" property="name"/>
+        <result column="gender" property="gender"/>
+        <result column="birth_date" property="birthDate"/>
+        <result column="address" property="address"/>
+        <result column="emergency_contact" property="emergencyContact"/>
+        <result column="risk_level" property="riskLevel"/>
+    </resultMap>
+    
+    <!-- 关联用户信息的结果映射 -->
+    <resultMap id="ElderWithUserMap" type="com.cdut.zhyldocservice.vo.ElderVO">
+        <id column="elder_id" property="elderId"/>
+        <result column="user_id" property="userId"/>
+        <result column="name" property="name"/>
+        <result column="gender" property="gender"/>
+        <result column="birth_date" property="birthDate"/>
+        <result column="address" property="address"/>
+        <result column="emergency_contact" property="emergencyContact"/>
+        <result column="risk_level" property="riskLevel"/>
+        <result column="username" property="username"/>
+        <result column="phone" property="phone"/>
+        <result column="status" property="status"/>
+    </resultMap>
+    
+    <!-- 根据用户ID查询老人 -->
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT elder_id, user_id, name, gender, birth_date, address, emergency_contact, risk_level
+        FROM elder
+        WHERE user_id = #{userId}
+    </select>
+    
+    <!-- 根据老人ID查询老人 -->
+    <select id="selectByElderId" resultMap="BaseResultMap">
+        SELECT elder_id, user_id, name, gender, birth_date, address, emergency_contact, risk_level
+        FROM elder
+        WHERE elder_id = #{elderId}
+    </select>
+    
+    <!-- 插入新老人 -->
+    <insert id="insert" parameterType="com.cdut.zhyldocservice.entity.Elder" useGeneratedKeys="true" keyProperty="elderId">
+        INSERT INTO elder (user_id, name, gender, birth_date, address, emergency_contact, risk_level)
+        VALUES (#{userId}, #{name}, #{gender}, #{birthDate}, #{address}, #{emergencyContact}, #{riskLevel})
+    </insert>
+    
+    <!-- 更新老人信息 -->
+    <update id="update" parameterType="com.cdut.zhyldocservice.entity.Elder">
+        UPDATE elder
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="birthDate != null">birth_date = #{birthDate},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="emergencyContact != null">emergency_contact = #{emergencyContact},</if>
+            <if test="riskLevel != null">risk_level = #{riskLevel},</if>
+        </set>
+        WHERE elder_id = #{elderId}
+    </update>
+    
+    <!-- 分页查询老人列表（支持多条件检索） -->
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT e.elder_id, e.user_id, e.name, e.gender, e.birth_date, e.address, 
+               e.emergency_contact, e.risk_level
+        FROM elder e
+        LEFT JOIN followup_plan fp ON e.elder_id = fp.elder_id
+        <where>
+            <if test="name != null and name != ''">
+                AND e.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND EXISTS (SELECT 1 FROM user u WHERE u.user_id = e.user_id AND u.phone = #{phone})
+            </if>
+            <if test="riskLevel != null and riskLevel != ''">
+                AND e.risk_level = #{riskLevel}
+            </if>
+            <if test="doctorId != null">
+                AND fp.doctor_id = #{doctorId}
+            </if>
+        </where>
+        GROUP BY e.elder_id
+        ORDER BY e.elder_id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+    
+    <!-- 查询满足条件的老人总数 -->
+    <select id="countByCondition" resultType="int">
+        SELECT COUNT(DISTINCT e.elder_id)
+        FROM elder e
+        LEFT JOIN followup_plan fp ON e.elder_id = fp.elder_id
+        <where>
+            <if test="name != null and name != ''">
+                AND e.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND EXISTS (SELECT 1 FROM user u WHERE u.user_id = e.user_id AND u.phone = #{phone})
+            </if>
+            <if test="riskLevel != null and riskLevel != ''">
+                AND e.risk_level = #{riskLevel}
+            </if>
+            <if test="doctorId != null">
+                AND fp.doctor_id = #{doctorId}
+            </if>
+        </where>
+    </select>
+    
+    <!-- 查询所有老人列表（用于导出） -->
+    <select id="selectAllByCondition" resultMap="BaseResultMap">
+        SELECT e.elder_id, e.user_id, e.name, e.gender, e.birth_date, e.address, 
+               e.emergency_contact, e.risk_level
+        FROM elder e
+        LEFT JOIN followup_plan fp ON e.elder_id = fp.elder_id
+        <where>
+            <if test="name != null and name != ''">
+                AND e.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND EXISTS (SELECT 1 FROM user u WHERE u.user_id = e.user_id AND u.phone = #{phone})
+            </if>
+            <if test="riskLevel != null and riskLevel != ''">
+                AND e.risk_level = #{riskLevel}
+            </if>
+            <if test="doctorId != null">
+                AND fp.doctor_id = #{doctorId}
+            </if>
+        </where>
+        GROUP BY e.elder_id
+        ORDER BY e.elder_id DESC
+    </select>
+    
+</mapper>

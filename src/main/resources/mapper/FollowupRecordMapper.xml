@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cdut.zhyldocservice.mapper.FollowupRecordMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.cdut.zhyldocservice.entity.FollowupRecord">
+        <id column="record_id" property="recordId"/>
+        <result column="plan_id" property="planId"/>
+        <result column="elder_id" property="elderId"/>
+        <result column="doctor_id" property="doctorId"/>
+        <result column="content" property="content"/>
+        <result column="result" property="result"/>
+        <result column="followup_time" property="followupTime"/>
+    </resultMap>
+    
+    <!-- 根据记录ID查询随访记录 -->
+    <select id="selectByRecordId" resultMap="BaseResultMap">
+        SELECT record_id, plan_id, elder_id, doctor_id, content, result, followup_time
+        FROM followup_record
+        WHERE record_id = #{recordId}
+    </select>
+    
+    <!-- 根据计划ID查询随访记录列表 -->
+    <select id="selectByPlanId" resultMap="BaseResultMap">
+        SELECT record_id, plan_id, elder_id, doctor_id, content, result, followup_time
+        FROM followup_record
+        WHERE plan_id = #{planId}
+        ORDER BY followup_time DESC
+    </select>
+    
+    <!-- 根据老人ID查询随访记录列表 -->
+    <select id="selectByElderId" resultMap="BaseResultMap">
+        SELECT record_id, plan_id, elder_id, doctor_id, content, result, followup_time
+        FROM followup_record
+        WHERE elder_id = #{elderId}
+        ORDER BY followup_time DESC
+    </select>
+    
+    <!-- 根据医生ID查询随访记录列表 -->
+    <select id="selectByDoctorId" resultMap="BaseResultMap">
+        SELECT record_id, plan_id, elder_id, doctor_id, content, result, followup_time
+        FROM followup_record
+        WHERE doctor_id = #{doctorId}
+        ORDER BY followup_time DESC
+    </select>
+    
+    <!-- 根据条件分页查询随访记录 -->
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT record_id, plan_id, elder_id, doctor_id, content, result, followup_time
+        FROM followup_record
+        <where>
+            <if test="elderId != null">
+                AND elder_id = #{elderId}
+            </if>
+            <if test="doctorId != null">
+                AND doctor_id = #{doctorId}
+            </if>
+            <if test="planId != null">
+                AND plan_id = #{planId}
+            </if>
+            <if test="startTime != null">
+                AND followup_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND followup_time &lt;= #{endTime}
+            </if>
+        </where>
+        ORDER BY followup_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+    
+    <!-- 根据条件查询随访记录总数 -->
+    <select id="countByCondition" resultType="long">
+        SELECT COUNT(*)
+        FROM followup_record
+        <where>
+            <if test="elderId != null">
+                AND elder_id = #{elderId}
+            </if>
+            <if test="doctorId != null">
+                AND doctor_id = #{doctorId}
+            </if>
+            <if test="planId != null">
+                AND plan_id = #{planId}
+            </if>
+            <if test="startTime != null">
+                AND followup_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND followup_time &lt;= #{endTime}
+            </if>
+        </where>
+    </select>
+    
+    <!-- 插入随访记录 -->
+    <insert id="insert" parameterType="com.cdut.zhyldocservice.entity.FollowupRecord" useGeneratedKeys="true" keyProperty="recordId">
+        INSERT INTO followup_record (plan_id, elder_id, doctor_id, content, result, followup_time)
+        VALUES (#{planId}, #{elderId}, #{doctorId}, #{content}, #{result}, #{followupTime})
+    </insert>
+    
+    <!-- 更新随访记录 -->
+    <update id="update" parameterType="com.cdut.zhyldocservice.entity.FollowupRecord">
+        UPDATE followup_record
+        <set>
+            <if test="content != null">content = #{content},</if>
+            <if test="result != null">result = #{result},</if>
+            <if test="followupTime != null">followup_time = #{followupTime},</if>
+        </set>
+        WHERE record_id = #{recordId}
+    </update>
+    
+    <!-- 删除随访记录 -->
+    <delete id="delete">
+        DELETE FROM followup_record WHERE record_id = #{recordId}
+    </delete>
+    
+    <!-- 统计随访记录数量（按随访方式） -->
+    <select id="countByFollowupType" resultType="map">
+        SELECT 
+            CASE 
+                WHEN content LIKE '%上门%' THEN '上门随访'
+                WHEN content LIKE '%电话%' THEN '电话随访'
+                WHEN content LIKE '%门诊%' THEN '门诊随访'
+                WHEN content LIKE '%视频%' THEN '视频随访'
+                ELSE '其他'
+            END as followup_type,
+            COUNT(*) as count
+        FROM followup_record
+        <where>
+            <if test="doctorId != null">
+                AND doctor_id = #{doctorId}
+            </if>
+            <if test="startTime != null">
+                AND followup_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND followup_time &lt;= #{endTime}
+            </if>
+        </where>
+        GROUP BY followup_type
+    </select>
+    
+    <!-- 关联老人、医生和计划信息的结果映射 -->
+    <resultMap id="RecordWithRelationsMap" type="com.cdut.zhyldocservice.vo.FollowupRecordVO">
+        <id column="record_id" property="recordId"/>
+        <result column="plan_id" property="planId"/>
+        <result column="plan_type" property="planType"/>
+        <result column="elder_id" property="elderId"/>
+        <result column="elder_name" property="elderName"/>
+        <result column="doctor_id" property="doctorId"/>
+        <result column="doctor_name" property="doctorName"/>
+        <result column="content" property="content"/>
+        <result column="result" property="result"/>
+        <result column="followup_time" property="followupTime"/>
+    </resultMap>
+    
+    <!-- 根据记录ID查询随访记录（关联老人、医生和计划信息） -->
+    <select id="selectByRecordIdWithRelations" resultMap="RecordWithRelationsMap">
+        SELECT fr.record_id, fr.plan_id, fp.plan_type, fr.elder_id, e.name as elder_name, 
+               fr.doctor_id, d.name as doctor_name, fr.content, fr.result, fr.followup_time
+        FROM followup_record fr
+        LEFT JOIN elder e ON fr.elder_id = e.elder_id
+        LEFT JOIN doctor d ON fr.doctor_id = d.doctor_id
+        LEFT JOIN followup_plan fp ON fr.plan_id = fp.plan_id
+        WHERE fr.record_id = #{recordId}
+    </select>
+    
+    <!-- 根据计划ID查询随访记录列表（关联老人、医生和计划信息） -->
+    <select id="selectByPlanIdWithRelations" resultMap="RecordWithRelationsMap">
+        SELECT fr.record_id, fr.plan_id, fp.plan_type, fr.elder_id, e.name as elder_name, 
+               fr.doctor_id, d.name as doctor_name, fr.content, fr.result, fr.followup_time
+        FROM followup_record fr
+        LEFT JOIN elder e ON fr.elder_id = e.elder_id
+        LEFT JOIN doctor d ON fr.doctor_id = d.doctor_id
+        LEFT JOIN followup_plan fp ON fr.plan_id = fp.plan_id
+        WHERE fr.plan_id = #{planId}
+        ORDER BY fr.followup_time DESC
+    </select>
+    
+    <!-- 根据老人ID查询随访记录列表（关联老人、医生和计划信息） -->
+    <select id="selectByElderIdWithRelations" resultMap="RecordWithRelationsMap">
+        SELECT fr.record_id, fr.plan_id, fp.plan_type, fr.elder_id, e.name as elder_name, 
+               fr.doctor_id, d.name as doctor_name, fr.content, fr.result, fr.followup_time
+        FROM followup_record fr
+        LEFT JOIN elder e ON fr.elder_id = e.elder_id
+        LEFT JOIN doctor d ON fr.doctor_id = d.doctor_id
+        LEFT JOIN followup_plan fp ON fr.plan_id = fp.plan_id
+        WHERE fr.elder_id = #{elderId}
+        ORDER BY fr.followup_time DESC
+    </select>
+    
+    <!-- 根据医生ID查询随访记录列表（关联老人、医生和计划信息） -->
+    <select id="selectByDoctorIdWithRelations" resultMap="RecordWithRelationsMap">
+        SELECT fr.record_id, fr.plan_id, fp.plan_type, fr.elder_id, e.name as elder_name, 
+               fr.doctor_id, d.name as doctor_name, fr.content, fr.result, fr.followup_time
+        FROM followup_record fr
+        LEFT JOIN elder e ON fr.elder_id = e.elder_id
+        LEFT JOIN doctor d ON fr.doctor_id = d.doctor_id
+        LEFT JOIN followup_plan fp ON fr.plan_id = fp.plan_id
+        WHERE fr.doctor_id = #{doctorId}
+        ORDER BY fr.followup_time DESC
+    </select>
+    
+    <!-- 根据条件分页查询随访记录（关联老人、医生和计划信息） -->
+    <select id="selectByConditionWithRelations" resultMap="RecordWithRelationsMap">
+        SELECT fr.record_id, fr.plan_id, fp.plan_type, fr.elder_id, e.name as elder_name, 
+               fr.doctor_id, d.name as doctor_name, fr.content, fr.result, fr.followup_time
+        FROM followup_record fr
+        LEFT JOIN elder e ON fr.elder_id = e.elder_id
+        LEFT JOIN doctor d ON fr.doctor_id = d.doctor_id
+        LEFT JOIN followup_plan fp ON fr.plan_id = fp.plan_id
+        <where>
+            <if test="elderId != null">
+                AND fr.elder_id = #{elderId}
+            </if>
+            <if test="doctorId != null">
+                AND fr.doctor_id = #{doctorId}
+            </if>
+            <if test="planId != null">
+                AND fr.plan_id = #{planId}
+            </if>
+            <if test="startTime != null">
+                AND fr.followup_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND fr.followup_time &lt;= #{endTime}
+            </if>
+        </where>
+        ORDER BY fr.followup_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+</mapper>

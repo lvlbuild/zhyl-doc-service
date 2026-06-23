@@ -1,0 +1,83 @@
+# =============================================================================
+# ZHYL Doc Service - Main Configuration (shared across all environments)
+# =============================================================================
+
+# Server Configuration
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: zhyl-doc-service
+  profiles:
+    active: dev
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+  data:
+    redis:
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: 500ms
+
+# MyBatis Configuration
+mybatis:
+  mapper-locations: classpath:mapper/**/*.xml
+  type-aliases-package: com.cdut.zhyldocservice.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: true
+    lazy-loading-enabled: true
+    aggressive-lazy-loading: false
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# PageHelper Configuration
+pagehelper:
+  helper-dialect: mysql
+  reasonable: true
+  support-methods-arguments: true
+  params: count=countSql
+
+# JWT Configuration
+jwt:
+  secret: ZHYL-DocService-JWT-Secret-Key-2024
+  expiration: 86400000
+  token-prefix: "Bearer "
+  header: Authorization
+
+# Logging Configuration
+logging:
+  level:
+    com.cdut.zhyldocservice.mapper: info
+    org.springframework: info
+    com.cdut.zhyldocservice: info
+  pattern:
+    dateformat: yyyy-MM-dd HH:mm:ss.SSS
+  file:
+    name: logs/zhyl-doc-service.log
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 30
+
+# File Upload Configuration
+file:
+  upload:
+    path: D:/upload/zhyl-doc-service/
+    allowed-types: jpg,jpeg,png,gif,pdf,doc,docx,xls,xlsx
+    max-size: 10
+
+# API Documentation
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
