@@ -10,26 +10,27 @@
         <result column="title" property="title"/>
         <result column="department" property="department"/>
         <result column="institution" property="institution"/>
+        <result column="avatar" property="avatar"/>
     </resultMap>
     
     <!-- 根据用户ID查询医生 -->
     <select id="selectByUserId" resultMap="BaseResultMap">
-        SELECT doctor_id, user_id, name, title, department, institution
+        SELECT doctor_id, user_id, name, title, department, institution, avatar
         FROM doctor
         WHERE user_id = #{userId}
     </select>
     
     <!-- 根据医生ID查询医生 -->
     <select id="selectByDoctorId" resultMap="BaseResultMap">
-        SELECT doctor_id, user_id, name, title, department, institution
+        SELECT doctor_id, user_id, name, title, department, institution, avatar
         FROM doctor
         WHERE doctor_id = #{doctorId}
     </select>
     
     <!-- 插入新医生 -->
     <insert id="insert" parameterType="com.cdut.zhyldocservice.entity.Doctor" useGeneratedKeys="true" keyProperty="doctorId">
-        INSERT INTO doctor (user_id, name, title, department, institution)
-        VALUES (#{userId}, #{name}, #{title}, #{department}, #{institution})
+        INSERT INTO doctor (user_id, name, title, department, institution, avatar)
+        VALUES (#{userId}, #{name}, #{title}, #{department}, #{institution}, #{avatar})
     </insert>
     
     <!-- 更新医生信息 -->
@@ -59,5 +60,13 @@
         AND followup_time >= #{startTime}
         AND followup_time &lt; #{endTime}
     </select>
+    
+    
+    <!-- 更新医生头像 -->
+    <update id="updateAvatar">
+        UPDATE doctor
+        SET avatar = #{avatar}
+        WHERE doctor_id = #{doctorId}
+    </update>
     
 </mapper>

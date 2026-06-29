@@ -133,4 +133,48 @@
         ORDER BY e.elder_id DESC
     </select>
     
+    <!-- 根据老人ID查询老人（关联用户信息） -->
+    <select id="selectByElderIdWithUser" resultMap="ElderWithUserMap">
+        SELECT e.elder_id, e.user_id, e.name, e.gender, e.birth_date, e.address, 
+               e.emergency_contact, e.risk_level, u.username, u.phone, u.status
+        FROM elder e
+        LEFT JOIN user u ON e.user_id = u.user_id
+        WHERE e.elder_id = #{elderId}
+    </select>
+    
+    <!-- 根据用户ID查询老人（关联用户信息） -->
+    <select id="selectByUserIdWithUser" resultMap="ElderWithUserMap">
+        SELECT e.elder_id, e.user_id, e.name, e.gender, e.birth_date, e.address, 
+               e.emergency_contact, e.risk_level, u.username, u.phone, u.status
+        FROM elder e
+        LEFT JOIN user u ON e.user_id = u.user_id
+        WHERE e.user_id = #{userId}
+    </select>
+    
+    <!-- 分页查询老人列表（关联用户信息） -->
+    <select id="selectByConditionWithUser" resultMap="ElderWithUserMap">
+        SELECT e.elder_id, e.user_id, e.name, e.gender, e.birth_date, e.address, 
+               e.emergency_contact, e.risk_level, u.username, u.phone, u.status
+        FROM elder e
+        LEFT JOIN user u ON e.user_id = u.user_id
+        LEFT JOIN followup_plan fp ON e.elder_id = fp.elder_id
+        <where>
+            <if test="name != null and name != ''">
+                AND e.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND u.phone = #{phone}
+            </if>
+            <if test="riskLevel != null and riskLevel != ''">
+                AND e.risk_level = #{riskLevel}
+            </if>
+            <if test="doctorId != null">
+                AND fp.doctor_id = #{doctorId}
+            </if>
+        </where>
+        GROUP BY e.elder_id
+        ORDER BY e.elder_id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+    
 </mapper>

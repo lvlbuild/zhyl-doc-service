@@ -1,8 +1,12 @@
 package com.cdut.zhyldocservice.service;
 
 import com.cdut.zhyldocservice.dto.LoginDTO;
+import com.cdut.zhyldocservice.dto.RegisterDTO;
 import com.cdut.zhyldocservice.dto.ResetPasswordDTO;
 import com.cdut.zhyldocservice.vo.LoginVO;
+import com.cdut.zhyldocservice.vo.RegisterVO;
+
+import java.util.Map;
 
 /**
  * 认证服务接口
@@ -41,9 +45,9 @@ public interface AuthService {
     
     /**
      * 生成图形验证码
-     * @return 验证码唯一标识
+     * @return 包含 captchaKey（唯一标识）和 captchaImage（base64图片）的Map
      */
-    String generateCaptcha();
+    Map<String, String> generateCaptcha();
     
     /**
      * 验证图形验证码
@@ -52,4 +56,11 @@ public interface AuthService {
      * @return 是否验证成功
      */
     boolean verifyCaptcha(String captchaKey, String captchaCode);
+    
+    /**
+     * 用户注册
+     * @param registerDTO 注册参数
+     * @return 注册结果（含自动登录Token）
+     */
+    RegisterVO register(RegisterDTO registerDTO);
 }

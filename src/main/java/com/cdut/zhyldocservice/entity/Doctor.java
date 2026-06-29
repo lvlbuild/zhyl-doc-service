@@ -38,4 +38,9 @@ public class Doctor {
      * 所属机构
      */
     private String institution;
+    
+    /**
+     * 头像URL
+     */
+    private String avatar;
 }

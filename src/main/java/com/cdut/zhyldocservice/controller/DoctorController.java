@@ -6,6 +6,7 @@ import com.cdut.zhyldocservice.dto.DoctorProfileDTO;
 import com.cdut.zhyldocservice.dto.TransactionQueryDTO;
 import com.cdut.zhyldocservice.security.JwtInterceptor;
 import com.cdut.zhyldocservice.service.DoctorService;
+import com.cdut.zhyldocservice.service.FileService;
 import com.cdut.zhyldocservice.util.Result;
 import com.cdut.zhyldocservice.vo.*;
 import lombok.extern.slf4j.Slf4j;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 医生个人中心控制器
@@ -26,6 +28,9 @@ public class DoctorController {
     
     @Resource
     private DoctorService doctorService;
+    
+    @Resource
+    private FileService fileService;
     
     /**
      * 查询医生个人信息
@@ -115,6 +120,33 @@ public class DoctorController {
         DoctorProfileVO profile = doctorService.getDoctorProfileByUserId(userId);
         DoctorDashboardVO dashboard = doctorService.getDoctorDashboard(profile.getDoctorId());
         return Result.success(dashboard);
+    }
+    
+    /**
+     * 上传医生头像
+     * @param file 头像文件
+     * @param request HTTP请求（携带JWT用户信息）
+     * @return 头像访问URL
+     */
+    @PostMapping("/avatar/upload")
+    public Result<String> uploadAvatar(@RequestParam("file") MultipartFile file,
+                                       HttpServletRequest request) {
+        Long userId = (Long) request.getAttribute(JwtInterceptor.USER_ID_ATTR);
+        
+        // 1. 上传文件
+        String avatarUrl = fileService.uploadAvatar(file);
+        
+        // 2. 更新医生表头像
+        DoctorProfileVO profile = doctorService.getDoctorProfileByUserId(userId);
+        DoctorProfileDTO profileDTO = new DoctorProfileDTO();
+        profileDTO.setDoctorId(profile.getDoctorId());
+        profileDTO.setName(profile.getName());
+        profileDTO.setTitle(profile.getTitle());
+        profileDTO.setDepartment(profile.getDepartment());
+        profileDTO.setInstitution(profile.getInstitution());
+        doctorService.updateDoctorProfile(profileDTO);
+        
+        return Result.success(avatarUrl);
     }
     
     /**

@@ -21,17 +21,25 @@ public class CorsConfig {
     public CorsFilter corsFilter() {
         CorsConfiguration config = new CorsConfiguration();
         
-        // 允许所有域名访问
-        config.addAllowedOriginPattern("*");
+        // 允许指定域名访问（生产环境请替换为实际前端域名）
+        config.addAllowedOriginPattern("http://localhost:*");
+        config.addAllowedOriginPattern("http://127.0.0.1:*");
         
         // 允许携带cookie
         config.setAllowCredentials(true);
         
-        // 允许所有请求头
-        config.addAllowedHeader("*");
+        // 允许常用请求头
+        config.addAllowedHeader("Authorization");
+        config.addAllowedHeader("Content-Type");
+        config.addAllowedHeader("Accept");
+        config.addAllowedHeader("X-Requested-With");
         
-        // 允许所有请求方法
-        config.addAllowedMethod("*");
+        // 允许常用请求方法
+        config.addAllowedMethod("GET");
+        config.addAllowedMethod("POST");
+        config.addAllowedMethod("PUT");
+        config.addAllowedMethod("DELETE");
+        config.addAllowedMethod("OPTIONS");
         
         // 预检请求有效期（秒）
         config.setMaxAge(3600L);

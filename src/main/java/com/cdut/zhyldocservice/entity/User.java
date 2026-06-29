@@ -39,6 +39,11 @@ public class User {
     private String phone;
     
     /**
+     * 头像URL
+     */
+    private String avatar;
+    
+    /**
      * 账号状态
      * 1: 正常
      * 0: 禁用

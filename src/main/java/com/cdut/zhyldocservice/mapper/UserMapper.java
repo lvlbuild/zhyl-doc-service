@@ -53,4 +53,19 @@ public interface UserMapper {
      * @return 影响行数
      */
     int updatePassword(@Param("userId") Long userId, @Param("passwordHash") String passwordHash);
+    
+    /**
+     * 检查用户名是否已存在
+     * @param username 用户名
+     * @return 存在的数量（0表示不存在）
+     */
+    int countByUsername(@Param("username") String username);
+    
+    /**
+     * 更新用户头像
+     * @param userId 用户ID
+     * @param avatar 头像URL
+     * @return 影响行数
+     */
+    int updateAvatar(@Param("userId") Long userId, @Param("avatar") String avatar);
 }

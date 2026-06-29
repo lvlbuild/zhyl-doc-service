@@ -208,7 +208,7 @@ public class DoctorServiceImpl implements DoctorService {
         
         // 统计本月评估数量
         YearMonth currentMonth = YearMonth.now();
-        LocalDateTime monthStart = currentMonth.atDay(0).atStartOfDay();
+        LocalDateTime monthStart = currentMonth.atDay(1).atStartOfDay();
         LocalDateTime monthEnd = currentMonth.atEndOfMonth().atTime(LocalTime.MAX);
         int monthlyAssessmentCount = healthAssessmentMapper.countMonthlyByDoctorId(doctorId, monthStart, monthEnd);
         dashboard.setMonthlyAssessmentCount(monthlyAssessmentCount);

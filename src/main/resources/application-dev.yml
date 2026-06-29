@@ -5,9 +5,9 @@
 spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/zhyl_doc_service?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-    username: root
-    password: 123456
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:zhyl_doc_service}?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:123456}
     hikari:
       minimum-idle: 5
       maximum-pool-size: 20
@@ -18,9 +18,9 @@ spring:
 
   data:
     redis:
-      host: localhost
-      port: 6379
-      password:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
       database: 0
       timeout: 5000
       lettuce:
@@ -32,7 +32,7 @@ spring:
 
   sql:
     init:
-      mode: always
+      mode: embedded
       schema-locations: classpath:db/schema.sql
       data-locations: classpath:db/data.sql
       encoding: utf-8
@@ -52,6 +52,9 @@ logging:
     org.mybatis: info
     java.sql: info
     org.apache.ibatis: info
+
+    # Prevent sensitive info leakage in logs
+    com.cdut.zhyldocservice.service.impl.AuthServiceImpl: info
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
 
@@ -62,24 +65,24 @@ server:
 
 mybatis:
   configuration:
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    # For production, consider Slf4jImpl; StdOutImpl is fine for dev    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
     aggressive-lazy-loading: false
 
 jwt:
-  secret: ZHYL-DocService-Dev-JWT-Secret-Key-2024
+  secret: ${JWT_SECRET:ZHYL-DocService-Dev-JWT-Secret-Key-2024-Must-Be-32Bytes!}
   expiration: 86400000
 
 file:
   upload:
-    path: D:/upload/zhyl-doc-service/dev/
+    path: ${FILE_UPLOAD_PATH:D:/upload/zhyl-doc-service/dev/}
     allowed-types: jpg,jpeg,png,gif,pdf,doc,docx,xls,xlsx
     max-size: 10
 
 springdoc:
   api-docs:
-    enabled: true
+    enabled: ${SWAGGER_ENABLED:true}
   swagger-ui:
-    enabled: true
+    enabled: ${SWAGGER_ENABLED:true}
     path: /swagger-ui.html
     tags-sorter: alpha
     operations-sorter: alpha

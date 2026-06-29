@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS user (
                       password_hash VARCHAR(255) NOT NULL,
                       role ENUM('DOCTOR','ELDER','ADMIN') NOT NULL,
                       phone VARCHAR(20),
+                      avatar VARCHAR(500) DEFAULT NULL COMMENT '头像URL',
                       status TINYINT DEFAULT 1,
                       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
@@ -30,6 +31,7 @@ CREATE TABLE IF NOT EXISTS doctor (
                         title VARCHAR(50),
                         department VARCHAR(100),
                         institution VARCHAR(100),
+                        avatar VARCHAR(500) DEFAULT NULL COMMENT '头像URL',
                         FOREIGN KEY (user_id) REFERENCES user(user_id)
 ) ENGINE=InnoDB;
 

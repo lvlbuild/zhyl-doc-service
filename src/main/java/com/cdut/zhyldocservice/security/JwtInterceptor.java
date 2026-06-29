@@ -8,6 +8,8 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * JWT拦截器
@@ -34,6 +36,20 @@ public class JwtInterceptor implements HandlerInterceptor {
      * 用户角色请求属性名
      */
     public static final String ROLE_ATTR = "role";
+    
+    /**
+     * URL前缀与允许角色的映射（RBAC权限控制）
+     * key: URL路径前缀, value: 允许的角色集合
+     */
+    private static final Map<String, Set<String>> ROLE_ACCESS_MAP = Map.of(
+            "/doctor", Set.of("DOCTOR", "ADMIN"),
+            "/elder", Set.of("DOCTOR", "ADMIN"),
+            "/health-alert", Set.of("DOCTOR", "ADMIN"),
+            "/followup", Set.of("DOCTOR", "ADMIN"),
+            "/intervention", Set.of("DOCTOR", "ADMIN"),
+            "/assessment", Set.of("DOCTOR", "ADMIN"),
+            "/account", Set.of("DOCTOR", "ELDER", "ADMIN")
+    );
     
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
@@ -69,6 +85,26 @@ public class JwtInterceptor implements HandlerInterceptor {
             request.setAttribute(USER_ID_ATTR, userId);
             request.setAttribute(USERNAME_ATTR, username);
             request.setAttribute(ROLE_ATTR, role);
+            
+            // 【RBAC权限控制】检查用户角色是否有权访问该接口
+            String requestURI = request.getRequestURI();
+            String contextPath = request.getContextPath();
+            if (contextPath != null && !contextPath.isEmpty() && requestURI.startsWith(contextPath)) {
+                requestURI = requestURI.substring(contextPath.length());
+            }
+            
+            for (Map.Entry<String, Set<String>> entry : ROLE_ACCESS_MAP.entrySet()) {
+                if (requestURI.startsWith(entry.getKey())) {
+                    if (!entry.getValue().contains(role)) {
+                        log.warn("权限不足: userId={}, role={}, uri={}", userId, role, requestURI);
+                        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                        response.setContentType("application/json;charset=UTF-8");
+                        response.getWriter().write("{\"code\":403,\"message\":\"暂无操作权限\"}");
+                        return false;
+                    }
+                    break;
+                }
+            }
             
             log.debug("JWT验证通过: userId={}, username={}, role={}", userId, username, role);
             return true;

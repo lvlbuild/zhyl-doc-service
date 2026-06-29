@@ -61,4 +61,12 @@ public interface DoctorMapper {
     int countTodayFollowups(@Param("doctorId") Long doctorId, 
                            @Param("startTime") LocalDateTime startTime, 
                            @Param("endTime") LocalDateTime endTime);
+    
+    /**
+     * 更新医生头像
+     * @param doctorId 医生ID
+     * @param avatar 头像URL
+     * @return 影响行数
+     */
+    int updateAvatar(@Param("doctorId") Long doctorId, @Param("avatar") String avatar);
 }

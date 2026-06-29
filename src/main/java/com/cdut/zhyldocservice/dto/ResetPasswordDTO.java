@@ -25,9 +25,11 @@ public class ResetPasswordDTO {
     private String smsCode;
     
     /**
-     * 新密码
+     * 新密码（8-30字符，需包含大小写字母和数字）
      */
     @NotBlank(message = "新密码不能为空")
+    @jakarta.validation.constraints.Size(min = 8, max = 30, message = "密码长度必须在8-30个字符之间")
+    @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,30}$", message = "密码必须包含大小写字母和数字")
     private String newPassword;
     
     /**

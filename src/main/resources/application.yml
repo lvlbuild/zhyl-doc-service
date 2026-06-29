@@ -37,7 +37,7 @@ mybatis:
     cache-enabled: true
     lazy-loading-enabled: true
     aggressive-lazy-loading: false
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
 
 # PageHelper Configuration
 pagehelper:
@@ -48,7 +48,7 @@ pagehelper:
 
 # JWT Configuration
 jwt:
-  secret: ZHYL-DocService-JWT-Secret-Key-2024
+  secret: ${JWT_SECRET:ZHYL-DocService-JWT-Secret-Key-2024-PleaseChangeInProduction!}
   expiration: 86400000
   token-prefix: "Bearer "
   header: Authorization

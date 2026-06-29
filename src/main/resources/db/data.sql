@@ -4,7 +4,7 @@
 
 -- Users
 INSERT IGNORE INTO user (username, password_hash, role, phone) VALUES
-                                                            ('admin01', 'hash_admin', 'ADMIN', '13800000000'),
+                                                            ('admin01', '$2a$10$N9qo8uLOickgx2ZMRZoMy.Mr/.Z8k0QnTQh1jE2aA1bQwQ0Q.', 'ADMIN', '13800000000'),
                                                             ('doctor01', 'hash_doc1', 'DOCTOR', '13800000001'),
                                                             ('doctor02', 'hash_doc2', 'DOCTOR', '13800000002'),
                                                             ('elder01', 'hash_elder1', 'ELDER', '13800000003'),

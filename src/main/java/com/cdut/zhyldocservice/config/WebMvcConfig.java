@@ -42,10 +42,13 @@ public class WebMvcConfig implements WebMvcConfigurer {
                         "/",
                         "/error",
                         "/auth/login",
+                        "/auth/register",
                         "/auth/reset-password",
                         "/auth/send-sms-code",
                         "/auth/captcha",
                         "/auth/verify-captcha",
+                        // 文件预览接口
+                        "/file/view/**",
                         // Static resources
                         "/static/**",
                         "/swagger-ui/**",

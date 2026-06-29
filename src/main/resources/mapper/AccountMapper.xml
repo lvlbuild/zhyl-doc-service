@@ -63,4 +63,39 @@
         FROM account
         WHERE account_id = #{accountId}
     </select>
+    
+    <!-- 关联用户信息的结果映射 -->
+    <resultMap id="AccountWithRelationsMap" type="com.cdut.zhyldocservice.vo.AccountVO">
+        <id column="account_id" property="accountId"/>
+        <result column="user_id" property="userId"/>
+        <result column="username" property="username"/>
+        <result column="balance" property="balance"/>
+        <result column="type" property="type"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+    
+    <!-- 根据账户ID查询账户（关联用户信息） -->
+    <select id="selectByAccountIdWithRelations" resultMap="AccountWithRelationsMap">
+        SELECT a.account_id, a.user_id, u.username, a.balance, a.type, a.status, a.created_at
+        FROM account a
+        LEFT JOIN user u ON a.user_id = u.user_id
+        WHERE a.account_id = #{accountId}
+    </select>
+    
+    <!-- 根据用户ID查询账户（关联用户信息） -->
+    <select id="selectByUserIdWithRelations" resultMap="AccountWithRelationsMap">
+        SELECT a.account_id, a.user_id, u.username, a.balance, a.type, a.status, a.created_at
+        FROM account a
+        LEFT JOIN user u ON a.user_id = u.user_id
+        WHERE a.user_id = #{userId}
+    </select>
+    
+    <!-- 根据账户类型查询账户列表（关联用户信息） -->
+    <select id="selectByTypeWithRelations" resultMap="AccountWithRelationsMap">
+        SELECT a.account_id, a.user_id, u.username, a.balance, a.type, a.status, a.created_at
+        FROM account a
+        LEFT JOIN user u ON a.user_id = u.user_id
+        WHERE a.type = #{type}
+    </select>
 </mapper>

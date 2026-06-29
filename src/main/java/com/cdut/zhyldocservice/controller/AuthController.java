@@ -1,16 +1,17 @@
 package com.cdut.zhyldocservice.controller;
 
 import com.cdut.zhyldocservice.dto.LoginDTO;
+import com.cdut.zhyldocservice.dto.RegisterDTO;
 import com.cdut.zhyldocservice.dto.ResetPasswordDTO;
 import com.cdut.zhyldocservice.service.AuthService;
 import com.cdut.zhyldocservice.util.Result;
 import com.cdut.zhyldocservice.vo.LoginVO;
+import com.cdut.zhyldocservice.vo.RegisterVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
-import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -37,6 +38,17 @@ public class AuthController {
     }
     
     /**
+     * 用户注册
+     * @param registerDTO 注册参数
+     * @return 注册结果（含自动登录Token）
+     */
+    @PostMapping("/register")
+    public Result<RegisterVO> register(@Valid @RequestBody RegisterDTO registerDTO) {
+        RegisterVO registerVO = authService.register(registerDTO);
+        return Result.success(registerVO);
+    }
+    
+    /**
      * 找回密码
      * @param resetPasswordDTO 找回密码参数
      * @return 是否成功
@@ -60,13 +72,11 @@ public class AuthController {
     
     /**
      * 生成图形验证码
-     * @return 验证码唯一标识
+     * @return 验证码唯一标识及 base64 图片
      */
     @GetMapping("/captcha")
     public Result<Map<String, String>> generateCaptcha() {
-        String captchaKey = authService.generateCaptcha();
-        Map<String, String> data = new HashMap<>();
-        data.put("captchaKey", captchaKey);
+        Map<String, String> data = authService.generateCaptcha();
         return Result.success(data);
     }
     
